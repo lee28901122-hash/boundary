@@ -1,206 +1,186 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="1894.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; color: #000000; -webkit-text-stroke: #000000}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; color: #000000; -webkit-text-stroke: #000000; min-height: 14.0px}
-    p.p3 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px 'PingFang SC'; color: #000000; -webkit-text-stroke: #000000}
-    span.s1 {font-kerning: none}
-    span.s2 {font: 12.0px 'PingFang SC'; font-kerning: none}
-    span.s3 {font: 12.0px Helvetica; font-kerning: none}
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>境·界 | 灵魂感知原型</title>
+    <style>
+        :root {
+            --zen-bg: #1a1a1a; /* 深邃夜空 */
+            --zen-ink: #fdfaf2;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; background-color: var(--zen-bg);
+            font-family: "STKaiti", "KaiTi", serif;
+        }
+
+        #canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+
+        /* UI覆盖层 - 极致简洁 */
+        .overlay {
+            position: relative; z-index: 10;
+            height: 100%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            pointer-events: none; /* 让点击穿透到Canvas */
+        }
+
+        #prompt-text {
+            color: var(--zen-ink); font-size: 22px; letter-spacing: 5px;
+            opacity: 0.6; transition: opacity 1s, transform 1s;
+            text-shadow: 0 0 10px rgba(253, 250, 242, 0.3);
+        }
+
+        #mood-feedback {
+            position: fixed; bottom: 80px; color: var(--zen-ink);
+            font-size: 14px; opacity: 0.4; letter-spacing: 2px;
+        }
+
+        /* 能量涟漪动效 */
+        .ripple {
+            position: absolute; border: 1px solid rgba(253, 250, 242, 0.4);
+            border-radius: 50%; pointer-events: none;
+            animation: ripple-effect 2s outset;
+        }
+
+        @keyframes ripple-effect {
+            from { width: 0; height: 0; opacity: 0.8; }
+            to { width: 300px; height: 300px; opacity: 0; }
+        }
+    </style>
 </head>
 <body>
-<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
-<p class="p1"><span class="s1">&lt;html lang="zh-CN"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;head&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;title&gt;</span><span class="s2">境</span><span class="s1">·</span><span class="s2">界</span><span class="s1"> | </span><span class="s2">灵魂感知原型</span><span class="s1">&lt;/title&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;style&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>:root {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--zen-bg: #1a1a1a; /* </span><span class="s2">深邃夜空</span><span class="s1"> */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>--zen-ink: #fdfaf2;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>body, html {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin: 0; padding: 0; width: 100%; height: 100%;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>overflow: hidden; background-color: var(--zen-bg);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-family: "STKaiti", "KaiTi", serif;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>#canvas { position: absolute; top: 0; left: 0; z-index: 1; }</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/* UI</span><span class="s2">覆盖层</span><span class="s1"> - </span><span class="s2">极致简洁</span><span class="s1"> */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.overlay {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>position: relative; z-index: 10;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>height: 100%; display: flex; flex-direction: column;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>justify-content: center; align-items: center;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>pointer-events: none; /* </span><span class="s2">让点击穿透到</span><span class="s1">Canvas */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>#prompt-text {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: var(--zen-ink); font-size: 22px; letter-spacing: 5px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>opacity: 0.6; transition: opacity 1s, transform 1s;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>text-shadow: 0 0 10px rgba(253, 250, 242, 0.3);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>#mood-feedback {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>position: fixed; bottom: 80px; color: var(--zen-ink);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 14px; opacity: 0.4; letter-spacing: 2px;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>/* </span><span class="s2">能量涟漪动效</span><span class="s1"> */</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.ripple {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>position: absolute; border: 1px solid rgba(253, 250, 242, 0.4);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 50%; pointer-events: none;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>animation: ripple-effect 2s outset;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>@keyframes ripple-effect {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>from { width: 0; height: 0; opacity: 0.8; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>to { width: 300px; height: 300px; opacity: 0; }</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
-<p class="p1"><span class="s1">&lt;body&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;canvas id="canvas"&gt;&lt;/canvas&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="overlay"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;p id="prompt-text"&gt;</span><span class="s2">轻触屏幕，与此时的你对话</span><span class="s1">&lt;/p &gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;p id="mood-feedback"&gt;</span><span class="s2">正在感应你的心境</span><span class="s1">...&lt;/p &gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">&lt;script&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const canvas = document.getElementById('canvas');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const ctx = canvas.getContext('2d');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const prompt = document.getElementById('prompt-text');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const feedback = document.getElementById('mood-feedback');</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>let width, height, particles = [];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const particleCount = 150; // </span><span class="s2">萤火初始数量</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>let mouse = { x: -100, y: -100, active: false, startTime: 0 };</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>// </span><span class="s2">粒子类</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>class Particle {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>constructor() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>this.reset();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>reset() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>this.x = Math.random() * width;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>this.y = Math.random() * height;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>this.vx = (Math.random() - 0.5) * 0.5;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>this.vy = (Math.random() - 0.5) * 0.5;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>this.size = Math.random() * 2 + 1;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>this.alpha = Math.random() * 0.5 + 0.2;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>this.color = '#fdfaf2'; // </span><span class="s2">月白</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>update() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// </span><span class="s2">基础漂浮</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>this.x += this.vx;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>this.y += this.vy;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// </span><span class="s2">边界检查</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>if (this.x &lt; 0 || this.x &gt; width) this.vx *= -1;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>if (this.y &lt; 0 || this.y &gt; height) this.vy *= -1;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>// </span><span class="s2">交互逻辑</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>if (mouse.active) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const dx = mouse.x - this.x;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const dy = mouse.y - this.y;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const dist = Math.sqrt(dx*dx + dy*dy);</span></p>
-<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
-<p class="p3"><span class="s3"><span class="Apple-converted-space">                </span>// </span><span class="s1">模拟情感反馈：长按则吸引，急促点击则排斥</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (dist &lt; 200) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const force = (200 - dist) / 2000;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>this.vx += dx * force;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>this.vy += dy * force;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>draw() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>ctx.globalAlpha = this.alpha;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>ctx.fillStyle = this.color;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>ctx.beginPath();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>ctx.fill();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function init() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>width = canvas.width = window.innerWidth;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>height = canvas.height = window.innerHeight;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>particles = [];</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>for (let i = 0; i &lt; particleCount; i++) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>particles.push(new Particle());</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function animate() {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>ctx.clearRect(0, 0, width, height);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// </span><span class="s2">背景微光渐变</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const gradient = ctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, width);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>gradient.addColorStop(0, '#1a1a1a');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>gradient.addColorStop(1, '#0d0d0d');</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>ctx.fillStyle = gradient;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>ctx.fillRect(0,0, width, height);</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>particles.forEach(p =&gt; {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>p.update();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>p.draw();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>requestAnimationFrame(animate);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>// </span><span class="s2">交互监听</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>window.addEventListener('touchstart', (e) =&gt; {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>mouse.active = true;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>mouse.startTime = Date.now();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>updateMousePos(e.touches[0]);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>prompt.style.opacity = '0.2';</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>});</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>window.addEventListener('touchend', () =&gt; {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const duration = Date.now() - mouse.startTime;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>mouse.active = false;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>analyzeMood(duration);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>});</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function updateMousePos(e) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>mouse.x = e.clientX;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>mouse.y = e.clientY;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p3"><span class="s3"><span class="Apple-converted-space">    </span>// </span><span class="s1">突破口算法：通过点击时长分析情绪</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function analyzeMood(duration) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>if (duration &gt; 800) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>feedback.innerText = "</span><span class="s2">感应到你的沉静。此刻，万物陪你静默。</span><span class="s1">";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>changeTheme('#2c3e50', 200); // </span><span class="s2">吸引更多萤火</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>} else if (duration &lt; 150) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>feedback.innerText = "</span><span class="s2">感应到一丝浮躁。试着慢下来，去触碰光。</span><span class="s1">";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>changeTheme('#8c4332', 50); // </span><span class="s2">萤火散开</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>} else {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>feedback.innerText = "</span><span class="s2">如常。如常便是最好的状态。</span><span class="s1">";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>setTimeout(() =&gt; { prompt.style.opacity = '0.6'; }, 2000);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>function changeTheme(color, count) {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>// </span><span class="s2">这里预留给</span><span class="s1">Python</span><span class="s2">后端，改变萤火的全局行为</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>console.log("</span><span class="s2">切换氛围策略</span><span class="s1">:", color);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>window.addEventListener('resize', init);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>init();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>animate();</span></p>
-<p class="p1"><span class="s1">&lt;/script&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+
+    <canvas id="canvas"></canvas>
+
+    <div class="overlay">
+        <p id="prompt-text">轻触屏幕，与此时的你对话</p >
+        <p id="mood-feedback">正在感应你的心境...</p >
+    </div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const prompt = document.getElementById('prompt-text');
+    const feedback = document.getElementById('mood-feedback');
+
+    let width, height, particles = [];
+    const particleCount = 150; // 萤火初始数量
+    let mouse = { x: -100, y: -100, active: false, startTime: 0 };
+
+    // 粒子类
+    class Particle {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = (Math.random() - 0.5) * 0.5;
+            this.size = Math.random() * 2 + 1;
+            this.alpha = Math.random() * 0.5 + 0.2;
+            this.color = '#fdfaf2'; // 月白
+        }
+        update() {
+            // 基础漂浮
+            this.x += this.vx;
+            this.y += this.vy;
+
+            // 边界检查
+            if (this.x < 0 || this.x > width) this.vx *= -1;
+            if (this.y < 0 || this.y > height) this.vy *= -1;
+
+            // 交互逻辑
+            if (mouse.active) {
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                
+                // 模拟情感反馈：长按则吸引，急促点击则排斥
+                if (dist < 200) {
+                    const force = (200 - dist) / 2000;
+                    this.vx += dx * force;
+                    this.vy += dy * force;
+                }
+            }
+        }
+        draw() {
+            ctx.globalAlpha = this.alpha;
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function init() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        particles = [];
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, width, height);
+        // 背景微光渐变
+        const gradient = ctx.createRadialGradient(width/2, height/2, 0, width/2, height/2, width);
+        gradient.addColorStop(0, '#1a1a1a');
+        gradient.addColorStop(1, '#0d0d0d');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0,0, width, height);
+
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        requestAnimationFrame(animate);
+    }
+
+    // 交互监听
+    window.addEventListener('touchstart', (e) => {
+        mouse.active = true;
+        mouse.startTime = Date.now();
+        updateMousePos(e.touches[0]);
+        prompt.style.opacity = '0.2';
+    });
+
+    window.addEventListener('touchend', () => {
+        const duration = Date.now() - mouse.startTime;
+        mouse.active = false;
+        analyzeMood(duration);
+    });
+
+    function updateMousePos(e) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+    }
+
+    // 突破口算法：通过点击时长分析情绪
+    function analyzeMood(duration) {
+        if (duration > 800) {
+            feedback.innerText = "感应到你的沉静。此刻，万物陪你静默。";
+            changeTheme('#2c3e50', 200); // 吸引更多萤火
+        } else if (duration < 150) {
+            feedback.innerText = "感应到一丝浮躁。试着慢下来，去触碰光。";
+            changeTheme('#8c4332', 50); // 萤火散开
+        } else {
+            feedback.innerText = "如常。如常便是最好的状态。";
+        }
+        setTimeout(() => { prompt.style.opacity = '0.6'; }, 2000);
+    }
+
+    function changeTheme(color, count) {
+        // 这里预留给Python后端，改变萤火的全局行为
+        console.log("切换氛围策略:", color);
+    }
+
+    window.addEventListener('resize', init);
+    init();
+    animate();
+</script>
 </body>
 </html>
